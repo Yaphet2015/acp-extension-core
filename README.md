@@ -108,6 +108,7 @@ When ACP already provides a suitable message, the extension rides on it and no n
 | `usage` | Context and token accounting. Prefer the standard ACP `usage_update`. Cumulative totals live in `modelUsage`; `delta` describes the newly accounted contribution and is already included in that total. The optional `_meta.lody.usageScopeId` makes `modelUsage` cumulative only within its scope, so a restarted adapter can begin a new scope. Missing cost means unknown, not zero. |
 | `rateLimits` | Quota snapshots pushed on [`_lody/rate_limits/update`](#custom-_lody-methods). With `query: true`, the agent also accepts [`_lody/rate_limits/get`](#custom-_lody-methods). `windows` is the complete current list; a `label` is display-only, and windows with equal durations remain separate meters. |
 | `forkAtTurn` | `session/fork` may carry `_meta.lody.forkAtTurn` (`{ version: 1, turnId? }`) to name the turn to fork from. |
+| `sideConversation` | `session/fork` may carry `_meta.lody.sideConversation` (`{ version: 1 }`) to ask for reference-only side semantics: before the client can submit any child turn, the adapter installs a developer-level scope that makes inherited history reference material. Native fork support alone does not imply this capability; a missing or incompatible declaration means the feature is unavailable, never a silent ordinary fork. |
 | `steering` | Inject guidance into an in-flight turn. The agent advertises `transport` (`request` uses [`_lody/session/steer`](#custom-_lody-methods); `prompt` uses `_meta.lody.steer`), `upstreamTurn` (`same` or `handoff`), and `configPolicy` (`active` or `apply`). The result is `injected` or `failed`, and [`_lody/session/steer_applied`](#custom-_lody-methods) confirms the ID. |
 | `tasks` | Background (`background: true`) and scheduled (`scheduled: true`) work. Lifecycle rides on ordinary `tool_call` / `tool_call_update` messages tagged with `_meta.lody.task` (`kind` is `background` or `scheduled`). |
 | `subagents` | Subagent lifecycle on the same tool-call envelope (`kind: "subagent"`), independent of `subagentEvents`. `list`, `cancel`, and `output` each enable one query method. A client should show a control only when the individual run advertises it. |
@@ -176,6 +177,7 @@ Each of these fields lives under `_meta.lody` on a message ACP already defines.
 | Field | Envelope | Role |
 | --- | --- | --- |
 | `forkAtTurn` | `session/fork` | The optional source turn. |
+| `sideConversation` | `session/fork` | `{ version: 1 }` requests a reference-only side-conversation scope on the forked child. |
 | `elicitation` | `elicitation/create` | Questions, options, preview, secret, auto-resolve time, `customAnswerFor`, `noteFor`. |
 | `task` | `tool_call`, `tool_call_update` | Subagent, background, or scheduled lifecycle (`LodyTaskMeta`). |
 | `activity` | `tool_call`, `tool_call_update` | Compaction or retry (`LodyActivityMeta`). |

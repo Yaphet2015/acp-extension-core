@@ -62,6 +62,8 @@ export type LodyExtensionCapabilities = {
   usage?: LodyVersionOneCapability;
   rateLimits?: LodyRateLimitsCapability;
   forkAtTurn?: LodyVersionOneCapability;
+  /** Forks tagged `sideConversation` install a reference-only child scope before any child turn. */
+  sideConversation?: LodyVersionOneCapability;
   steering?: LodySteeringCapability;
   tasks?: LodyTaskCapability;
   subagents?: LodySubagentCapability;

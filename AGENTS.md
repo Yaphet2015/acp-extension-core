@@ -23,3 +23,7 @@
 
 - Startup selection belongs in `LodySessionConfig`. Providers translate supported choices
   before new/load/resume/fork; omitted metadata preserves native defaults.
+- Tool input streams are raw and capacity-capped: forward the provider's own start
+  snapshot and fragments verbatim (never re-serialize a partial), enforce the
+  exported 1 MiB / 64 KiB / 32-stream limits by ending the stream `incomplete`,
+  and never let stream failure affect the tool call itself.

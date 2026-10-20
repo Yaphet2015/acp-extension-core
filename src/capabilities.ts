@@ -12,7 +12,12 @@ export type LodyElicitationCapability = LodyVersionOneCapability & {
 export type LodyClientExtensionCapabilities = {
   subagentEvents?: LodyVersionOneCapability;
   elicitation?: LodyElicitationCapability;
+  /** Client wants tool input streams delivered before tool execution. */
+  toolInputStream?: LodyToolInputStreamCapability;
 };
+
+/** Shared by client and agent advertisement: both sides must declare v1. */
+export type LodyToolInputStreamCapability = LodyVersionOneCapability;
 
 export type LodySteeringCapability = LodyVersionOneCapability & {
   transport: 'request' | 'prompt';
@@ -71,4 +76,6 @@ export type LodyExtensionCapabilities = {
   compaction?: LodyVersionOneCapability;
   sessionHistory?: LodyVersionOneCapability;
   worktreeProject?: LodyVersionOneCapability;
+  /** Agent pushes `_lody/session/tool_input` while tool arguments are generated. */
+  toolInputStream?: LodyToolInputStreamCapability;
 };

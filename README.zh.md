@@ -116,12 +116,14 @@ npm test           # 先构建，再运行契约测试
 | `sessionHistory` | 接受针对单个会话的 [`_lody/session/history/read`](#自定义-_lody-方法)。响应体为空。 |
 | `sessionConfig` | 新建、加载、恢复、分叉时的客户端启动元数据：`{ version: 1, modelId?, configOptionValues }`。支持的选择在原生会话建立前应用；省略时保留原生默认行为。显式模型选择优先于模型选项。 |
 | `worktreeProject` | 在 `session/new`、`session/load`、`session/resume`、`session/fork` 上，`_meta.lody.worktreeProject` 指明原始项目根（`originProjectPath`）。ACP `cwd` 仍然是实际执行目录。省略该字段则保持提供方原有的项目归属不变。 |
+| `toolInputStream` | **双方**都声明后，Agent 在工具调用的参数仍在生成时推送 [`_lody/session/tool_input`](#自定义-_lody-方法)：`start`（携带提供方自己的起始快照）、原始 `delta` 片段，以及恰好一次 `end`。`end` 报告的是参数生成（`completed`、`cancelled`、`failed`、`incomplete`），绝不代表工具执行结果。容量固定：每流最多 1 MiB（`LODY_TOOL_INPUT_MAX_STREAM_BYTES`），单条增量最多 64 KiB（`LODY_TOOL_INPUT_MAX_DELTA_BYTES`），同时最多 32 条开放流（`LODY_TOOL_INPUT_MAX_CONCURRENT_STREAMS`）；达到限制的流以 `incomplete` 结束，工具调用本身照常继续。 |
 
 ### 客户端能力（`LodyClientExtensionCapabilities`）
 
 | 能力 | v1 额外提供的内容 |
 | --- | --- |
 | `subagentEvents` | 客户端可以接收 [`_lody/subagents/event`](#自定义-_lody-方法)。必须与 Agent 侧的声明同时存在。 |
+| `toolInputStream` | 客户端可以接收 [`_lody/session/tool_input`](#自定义-_lody-方法)。必须与 Agent 侧的声明同时存在。 |
 | `elicitation` | 客户端在标准 `elicitation/create` 上保留 Lody 字段。`answerNotes: true` 表示用户选中的选项和单独的附注在编辑、提交和只读展示中都会保留。`noteFor` 是附加说明；`customAnswerFor` 会替换所引用的答案。二者不同时使用。 |
 
 ### 标准 ACP 配置
@@ -168,6 +170,7 @@ npm test           # 先构建，再运行契约测试
 | `_lody/session/usage_update` | `SessionUsageUpdate`：`usage` 是最近一次操作，`modelUsage` 是按模型累计的总量，`delta` 可选。 |
 | `_lody/rate_limits/update` | 与查询响应相同的快照结构。 |
 | `_lody/session/steer_applied` | `sessionId` 和 `steerId`。 |
+| `_lody/session/tool_input` | `LodySessionToolInputNotification`：`version: 1`、ACP `sessionId`、与会话工具调用消息共享的 `toolCallId`、独立的 `streamId`，以及从 0 开始、每次恰好加 1 的流内 `seq`。`event` 为 `start`（`toolName?`、`initialArguments?` 起始快照）、`delta`（原封不动的原始 JSON 片段）或 `end`（`status`、可选 `reason`）。`isLodySessionToolInputNotification` 校验该边界。 |
 
 ## 标准 ACP 消息上的元数据
 

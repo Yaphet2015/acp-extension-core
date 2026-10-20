@@ -117,12 +117,14 @@ When ACP already provides a suitable message, the extension rides on it and no n
 | `sessionHistory` | Accepts [`_lody/session/history/read`](#custom-_lody-methods) for one session. The response body is empty. |
 | `sessionConfig` | Client→agent startup metadata on new/load/resume/fork: `{ version: 1, modelId?, configOptionValues }`. Apply supported selections before native establishment; absence preserves native defaults. Explicit model selection takes precedence over a model option. |
 | `worktreeProject` | On `session/new`, `session/load`, `session/resume`, and `session/fork`, `_meta.lody.worktreeProject` names the original project root (`originProjectPath`). ACP `cwd` remains the real execution directory. Omitting the field leaves the provider's ordinary project assignment unchanged. |
+| `toolInputStream` | After **both** peers advertise it, the agent pushes [`_lody/session/tool_input`](#custom-_lody-methods) while a tool call's arguments are still being generated: `start` (with the provider's own start snapshot), raw `delta` fragments, and one `end`. `end` reports argument generation (`completed`, `cancelled`, `failed`, `incomplete`), never tool execution. Capacity is fixed: at most 1 MiB per stream (`LODY_TOOL_INPUT_MAX_STREAM_BYTES`), 64 KiB per delta (`LODY_TOOL_INPUT_MAX_DELTA_BYTES`), 32 concurrently open streams; a stream that hits a limit ends `incomplete` while the tool call continues normally. |
 
 ### Client capabilities (`LodyClientExtensionCapabilities`)
 
 | Capability | What version 1 adds |
 | --- | --- |
 | `subagentEvents` | The client can receive [`_lody/subagents/event`](#custom-_lody-methods). Required together with the agent flag. |
+| `toolInputStream` | The client can receive [`_lody/session/tool_input`](#custom-_lody-methods). Required together with the agent flag. |
 | `elicitation` | The client preserves Lody fields on the standard `elicitation/create`. `answerNotes: true` means a selected option and its separate note both survive editing, submission, and read-only display. `noteFor` adds a note; `customAnswerFor` replaces the referenced answer. The two do not combine. |
 
 ### Standard ACP configuration
@@ -169,6 +171,7 @@ Notifications (agent to client):
 | `_lody/session/usage_update` | `SessionUsageUpdate`: the latest operation in `usage`, cumulative per-model totals in `modelUsage`, and an optional `delta`. |
 | `_lody/rate_limits/update` | The same snapshot shape as the query response. |
 | `_lody/session/steer_applied` | `sessionId` and `steerId`. |
+| `_lody/session/tool_input` | `LodySessionToolInputNotification`: `version: 1`, the ACP `sessionId`, the `toolCallId` shared with the session's tool call messages, an independent `streamId`, and a per-stream `seq` that starts at 0 and increases by exactly 1. The `event` is `start` (`toolName?`, `initialArguments?` start snapshot), `delta` (raw JSON fragment, verbatim), or `end` (`status`, optional `reason`). `isLodySessionToolInputNotification` validates this boundary. |
 
 ## Metadata on standard ACP messages
 

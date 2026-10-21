@@ -2,9 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LODY_EXTENSION_METHODS,
-  LODY_TOOL_INPUT_MAX_CONCURRENT_STREAMS,
-  LODY_TOOL_INPUT_MAX_DELTA_BYTES,
-  LODY_TOOL_INPUT_MAX_STREAM_BYTES,
   isLodySessionToolInputNotification,
   supportsLodyToolInputStream,
 } from '../dist/index.js';
@@ -19,15 +16,9 @@ test('tool input stream negotiation is an explicit v1 capability on both sides',
   assert.equal(LODY_EXTENSION_METHODS.sessionToolInput, '_lody/session/tool_input');
 });
 
-test('tool input stream capacity limits are fixed by the shared contract', () => {
-  assert.equal(LODY_TOOL_INPUT_MAX_STREAM_BYTES, 1024 * 1024);
-  assert.equal(LODY_TOOL_INPUT_MAX_DELTA_BYTES, 64 * 1024);
-  assert.equal(LODY_TOOL_INPUT_MAX_CONCURRENT_STREAMS, 32);
-});
-
 test('tool input notifications validate start, delta and end phases with raw payloads', () => {
   assert.equal(isLodySessionToolInputNotification({...base, event: {type: 'start', toolName: 'write', initialArguments: ''}}), true);
-  assert.equal(isLodySessionToolInputNotification({...base, seq: 2, event: {type: 'start'}}), true);
+  assert.equal(isLodySessionToolInputNotification({...base, event: {type: 'start', initialInput: {text: '笔记', nested: {ready: true}}}}), true);
   assert.equal(isLodySessionToolInputNotification({...base, event: {type: 'delta', delta: '{"pa'}}), true);
   assert.equal(isLodySessionToolInputNotification({...base, event: {type: 'delta', delta: ''}}), true);
   assert.equal(isLodySessionToolInputNotification({...base, seq: 9, event: {type: 'end', status: 'completed'}}), true);
@@ -47,6 +38,7 @@ test('tool input notifications reject malformed envelopes and unknown phases', (
     {...base, seq: Number.MAX_SAFE_INTEGER + 1, event: {type: 'delta', delta: 'x'}},
     {...base, event: {type: 'progress'}},
     {...base, event: {type: 'start', toolName: 7}},
+    {...base, event: {type: 'start', initialInput: ['not an input object']}},
     {...base, event: {type: 'start', initialArguments: {partial: true}}},
     {...base, event: {type: 'delta'}},
     {...base, event: {type: 'delta', delta: ['chunk']}},

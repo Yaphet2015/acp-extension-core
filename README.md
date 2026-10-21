@@ -171,7 +171,7 @@ Notifications (agent to client):
 | `_lody/session/usage_update` | `SessionUsageUpdate`: the latest operation in `usage`, cumulative per-model totals in `modelUsage`, and an optional `delta`. |
 | `_lody/rate_limits/update` | The same snapshot shape as the query response. |
 | `_lody/session/steer_applied` | `sessionId` and `steerId`. |
-| `_lody/session/tool_input` | `LodySessionToolInputNotification`: `version: 1`, the ACP `sessionId`, the `toolCallId` shared with the session's tool call messages, an independent `streamId`, and a per-stream `seq` that starts at 0 and increases by exactly 1. The `event` is `start` (`toolName?`, `initialArguments?` start snapshot), `delta` (raw JSON fragment, verbatim), or `end` (`status`, optional `reason`). `isLodySessionToolInputNotification` validates this boundary. |
+| `_lody/session/tool_input` | `LodySessionToolInputNotification`: `version: 1`, the ACP `sessionId`, the `toolCallId` shared with the session's tool call messages, an independent `streamId`, and a per-stream `seq` that starts at 0 and increases by exactly 1. The `event` is `start` (`toolName?`, `initialArguments?`, `initialInput?` start snapshot), `delta` (raw JSON fragment, verbatim), or `end` (`status`, optional `reason`). `isLodySessionToolInputNotification` validates this boundary. |
 
 ## Metadata on standard ACP messages
 

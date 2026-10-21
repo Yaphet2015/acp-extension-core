@@ -170,7 +170,7 @@ npm test           # 先构建，再运行契约测试
 | `_lody/session/usage_update` | `SessionUsageUpdate`：`usage` 是最近一次操作，`modelUsage` 是按模型累计的总量，`delta` 可选。 |
 | `_lody/rate_limits/update` | 与查询响应相同的快照结构。 |
 | `_lody/session/steer_applied` | `sessionId` 和 `steerId`。 |
-| `_lody/session/tool_input` | `LodySessionToolInputNotification`：`version: 1`、ACP `sessionId`、与会话工具调用消息共享的 `toolCallId`、独立的 `streamId`，以及从 0 开始、每次恰好加 1 的流内 `seq`。`event` 为 `start`（`toolName?`、`initialArguments?` 起始快照）、`delta`（原封不动的原始 JSON 片段）或 `end`（`status`、可选 `reason`）。`isLodySessionToolInputNotification` 校验该边界。 |
+| `_lody/session/tool_input` | `LodySessionToolInputNotification`：`version: 1`、ACP `sessionId`、与会话工具调用消息共享的 `toolCallId`、独立的 `streamId`，以及从 0 开始、每次恰好加 1 的流内 `seq`。`event` 为 `start`（`toolName?`、`initialArguments?`, `initialInput?` 起始快照）、`delta`（原封不动的原始 JSON 片段）或 `end`（`status`、可选 `reason`）。`isLodySessionToolInputNotification` 校验该边界。 |
 
 ## 标准 ACP 消息上的元数据
 

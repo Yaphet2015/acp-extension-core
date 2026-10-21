@@ -16,7 +16,8 @@
  *
  * Fidelity: `initialArguments` and `delta` carry the provider's own raw JSON
  * fragments verbatim. A producer must never substitute a re-serialized
- * partial object for the raw fragment text.
+ * partial object for the raw fragment text. Parsed provider state belongs in
+ * an independent `initialInput` snapshot, copied synchronously at start.
  *
  * Termination: every stream ends exactly once with `end`. `completed` means
  * argument generation finished (NOT that the tool executed); `cancelled` and
@@ -41,6 +42,8 @@ export type LodyToolInputStreamEvent =
       readonly toolName?: string;
       /** Provider-side start snapshot: arguments already known when streaming began. */
       readonly initialArguments?: string;
+      /** Independent parsed provider snapshot at start; never treated as raw JSON text. */
+      readonly initialInput?: Readonly<Record<string, unknown>>;
     }
   | {
       readonly type: 'delta';
@@ -99,7 +102,8 @@ export function isLodySessionToolInputNotification(v: unknown): v is LodySession
     case 'start':
       return (
         (event['toolName'] === undefined || text(event['toolName'])) &&
-        (event['initialArguments'] === undefined || text(event['initialArguments']))
+        (event['initialArguments'] === undefined || text(event['initialArguments'])) &&
+        (event['initialInput'] === undefined || record(event['initialInput']))
       );
     case 'delta':
       return text(event['delta']);

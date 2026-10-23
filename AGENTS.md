@@ -29,3 +29,5 @@
   snapshot and fragments verbatim (never re-serialize a partial), enforce the
   exported 1 MiB / 64 KiB / 32-stream limits by ending the stream `incomplete`,
   and never let stream failure affect the tool call itself.
+- `sessionActivity` is a replace-semantics level. A client that received none,
+  or whose agent exited, treats the session as `idle` with no background tasks.

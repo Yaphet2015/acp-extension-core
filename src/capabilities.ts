@@ -78,4 +78,6 @@ export type LodyExtensionCapabilities = {
   worktreeProject?: LodyVersionOneCapability;
   /** Agent pushes `_lody/session/tool_input` while tool arguments are generated. */
   toolInputStream?: LodyToolInputStreamCapability;
+  /** Pushes `_lody/session/activity_update` levels, including outside client prompts. */
+  sessionActivity?: LodyVersionOneCapability;
 };

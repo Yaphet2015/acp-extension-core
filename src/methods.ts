@@ -1,7 +1,9 @@
+import type { LodyPromptSuggestion } from './prompt-suggestions.js';
 import type { LodySubagentEvent } from './subagent-events.js';
 import type { LodySessionToolInputNotification } from './tool-input.js';
 
 export const LODY_EXTENSION_METHODS = {
+  sessionPromptSuggestion: '_lody/session/prompt_suggestion',
   subagentEvent: '_lody/subagents/event',
   sessionUsageUpdate: '_lody/session/usage_update',
   sessionToolInput: '_lody/session/tool_input',
@@ -52,6 +54,7 @@ export type LodyExtensionRequestMap<TPrompt = unknown> = {
 };
 
 export type LodyExtensionNotificationMap = {
+  [LODY_EXTENSION_METHODS.sessionPromptSuggestion]: LodyPromptSuggestion;
   [LODY_EXTENSION_METHODS.subagentEvent]: LodySubagentEvent;
   [LODY_EXTENSION_METHODS.sessionToolInput]: LodySessionToolInputNotification;
   [LODY_EXTENSION_METHODS.sessionUsageUpdate]: SessionUsageUpdate;

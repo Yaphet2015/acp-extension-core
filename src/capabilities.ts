@@ -68,7 +68,10 @@ export type LodyExtensionCapabilities = {
   rateLimits?: LodyRateLimitsCapability;
   forkAtTurn?: LodyVersionOneCapability;
   /** Forks tagged `sideConversation` install a reference-only child scope before any child turn. */
-  sideConversation?: LodyVersionOneCapability;
+  sideConversation?: LodyVersionOneCapability & {
+    /** The runtime owns native side semantics and lifetime; ephemeral children cannot be loaded after exit. */
+    native?: { lifecycle: 'ephemeral' };
+  };
   steering?: LodySteeringCapability;
   tasks?: LodyTaskCapability;
   subagents?: LodySubagentCapability;

@@ -196,7 +196,11 @@ export type LodySessionMeta = {
   turnId?: string;
   forkAtTurn?: { version: 1; turnId?: string };
   /** On `session/fork`: install a reference-only side-conversation scope on the child. */
-  sideConversation?: { version: 1 };
+  sideConversation?: {
+    version: 1;
+    /** Opt into the advertised native lifecycle; omission retains persistent v1 semantics. */
+    native?: true;
+  };
   steer?: LodySteerPromptMeta;
   toolName?: string;
   activity?: LodyActivityMeta;

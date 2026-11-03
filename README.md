@@ -214,3 +214,18 @@ Each of these fields lives under `_meta.lody` on a message ACP already defines.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+### Native Side Chat lifetime
+
+`sideConversation: { version: 1, native: { lifecycle: 'ephemeral' } }` declares
+runtime-owned native side semantics. Creation still travels through `session/fork`
+with `_meta.lody.sideConversation: { version: 1, native: true }`; using a fork primitive does not
+make the child an ordinary persistent fork. The runtime establishes its native
+context scope before returning. The client records this lifetime and must not
+load or replay the child after runtime loss. Without `native`, existing v1
+reference-scoped persistent behavior is unchanged. Native creation failure must
+not trigger a second ordinary fork.
+
+Omitting request `native` retains the original persistent reference-scoped v1
+behavior, including with agents that advertise native lifetime support.

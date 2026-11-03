@@ -212,3 +212,15 @@ npm test           # 先构建，再运行契约测试
 ## 许可证
 
 MIT，详见 [LICENSE](LICENSE)。
+
+
+### 原生 Side Chat 生命周期
+
+`sideConversation: { version: 1, native: { lifecycle: 'ephemeral' } }` 声明运行时
+负责的原生侧聊语义。创建仍通过带 `_meta.lody.sideConversation: { version: 1, native: true }`
+的 `session/fork` 传递；使用 fork 原语不代表子会话是普通持久化 fork。
+运行时必须在返回前建立原生上下文约束。客户端记录其生命周期，运行时丢失后不得加载
+或重放子会话。未声明 `native` 时，既有 v1 持久化参考上下文行为不变。
+原生创建失败不得触发第二次普通 fork。
+
+请求省略 `native` 时保留 v1 持久化参考上下文行为，即使运行时声明了原生生命周期支持。
